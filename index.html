@@ -202,7 +202,6 @@
             </div>
             <div class="form-row">
                 <div><label>Bank for Payment</label><select id="bank-account" onchange="updateServiceChargeRate()">
-                    <option value="sterling">Sterling Bank — 0095975051 — 229 Finger Foods and Grills</option>
                     <option value="gtbank">GTBank — 0699459971 — 229 Finger Foods and Grills</option>
                 </select></div>
                 <div><label>Service Charge Rate</label><select id="service-charge-rate" onchange="updateServiceChargeRate()">
@@ -638,9 +637,8 @@
         }
         
         const MAX_QUANTITY = 10000;
-        let s = {}, f = 'All', selectedBank = 'sterling', serviceChargeRate = 15, currentStep = 1, passwordAction = '';
+        let s = {}, f = 'All', selectedBank = 'gtbank', serviceChargeRate = 15, currentStep = 1, passwordAction = '';
         const bankAccounts = {
-            sterling: { account: '0095975051', name: '229 Finger Foods And Grills', bank: 'Sterling Bank' },
             gtbank: { account: '0699459971', name: '229 Finger Foods And Grills', bank: 'GTBank' }
         };
 
@@ -699,8 +697,13 @@
             try {
                 const bankEl = document.getElementById('bank-account');
                 const serviceEl = document.getElementById('service-charge-rate');
-                if (bankEl && bankEl.value) {
-                    selectedBank = bankEl.value;
+                if (bankEl) {
+                    if (bankAccounts[bankEl.value]) {
+                        selectedBank = bankEl.value;
+                    } else {
+                        selectedBank = 'gtbank';
+                        bankEl.value = selectedBank;
+                    }
                 }
                 if (serviceEl && serviceEl.value !== '') {
                     const rate = parseFloat(serviceEl.value);
@@ -709,7 +712,7 @@
             } catch (e) {
                 console.error('Update payment settings error:', e);
                 serviceChargeRate = serviceChargeRate || 10;
-                selectedBank = selectedBank || 'sterling';
+                selectedBank = 'gtbank';
             }
         }
 
@@ -1018,7 +1021,7 @@
                         <p><strong>Location Type:</strong> ${escapeHtml(locType)}</p>
                         <p><strong>Area:</strong> ${escapeHtml(locArea)}</p>
                         <p><strong>Address:</strong> ${escapeHtml(addr)}</p>
-                                <p><strong>Payment Bank:</strong> ${escapeHtml((bankAccounts[selectedBank] || bankAccounts['sterling']).bank)} (${escapeHtml((bankAccounts[selectedBank] || bankAccounts['sterling']).account)})</p>
+                                <p><strong>Payment Bank:</strong> ${escapeHtml((bankAccounts[selectedBank] || bankAccounts['gtbank']).bank)} (${escapeHtml((bankAccounts[selectedBank] || bankAccounts['gtbank']).account)})</p>
                         <p><strong>Service Charge Rate:</strong> ${escapeHtml(serviceChargeRate.toString())}%</p>
                         <p><strong>Transport:</strong> ₦${parseFloat(transport).toLocaleString()}</p>
                         <p><strong>Accommodation:</strong> ₦${parseFloat(document.getElementById('accommodation-fee')?.value || 0).toLocaleString()}</p>
